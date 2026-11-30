@@ -15,8 +15,8 @@ classDiagram
         +draw(giver_id) Participant
         +removal_risks(participant_id) list
         +remove(participant_id)
-        +set_registration_open(open)
-        +set_draw_open(open)
+        +set_registration_open(is_open)
+        +set_draw_open(is_open)
     }
     class Participant {
         +str id

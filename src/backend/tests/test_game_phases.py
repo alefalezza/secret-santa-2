@@ -61,6 +61,15 @@ def test_registration_stays_open_when_opened_twice():
     assert game.registration_open is True
 
 
+def test_draw_stays_closed_when_closed_twice():
+    game = Game()
+    game.set_draw_open(False)
+
+    game.set_draw_open(False)
+
+    assert game.draw_open is False
+
+
 @pytest.mark.parametrize("registration_open", [False, True])
 @pytest.mark.parametrize("draw_open", [False, True])
 def test_any_combination_of_phases_is_allowed_when_set_independently(
