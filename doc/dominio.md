@@ -12,6 +12,7 @@ classDiagram
         +bool registration_open
         +bool draw_open
         +register(name) Participant
+        +participant_by_code(code) Participant
         +draw(giver_id) Participant
         +removal_risks(participant_id) list
         +remove(participant_id)
@@ -33,7 +34,7 @@ classDiagram
     Assignment --> Participant : receiver
 ```
 
-- `Participant`: identità del partecipante. `code` è il codice personale (requisiti §6).
+- `Participant`: identità del partecipante. `code` è il codice personale (requisiti §6). `Game.participant_by_code(code)` trova il partecipante a partire dal codice (UC8 e riconoscimento tramite cookie) e lancia `ParticipantNotFoundError` se il codice non esiste: così il codice di un partecipante rimosso cessa di essere valido (RF1).
 - `Assignment`: l'associazione prodotta da un'estrazione ("`giver` fa il regalo a `receiver`").
 - L'admin **non** è nel dominio: è un concetto di accesso (layer `api`), non un partecipante (RB7).
 
@@ -195,6 +196,8 @@ Il layering è descritto in `guidelines.md` §3. Il disegno d'insieme è in `doc
 | `api` | Router FastAPI, schemi Pydantic, dipendenze (`Depends`) per autenticazione e service | Nessuna regola di business |
 
 C'è **un solo `Game`** (una sola partita): il repository ne gestisce uno.
+
+`InMemoryGameRepository.get()` restituisce **lo stesso oggetto** `Game` che conserva, non una copia: è la soluzione più semplice e basta, perché i metodi di `Game` controllano tutte le condizioni prima di modificare lo stato (un errore non lascia modifiche a metà) e il lock del service serializza le operazioni. Il service chiama comunque `save()` dopo ogni modifica, così il codice resta valido quando arriverà un adapter che salva davvero (SQL).
 
 ### Ambiente di sviluppo
 
