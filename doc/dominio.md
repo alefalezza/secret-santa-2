@@ -204,7 +204,14 @@ L'ambiente è descritto in `guidelines.md` §5 e avviato con `docker compose up`
 
 ### Concorrenza
 
-Due estrazioni simultanee non devono violare I2 e I3 (requisiti §7). Ogni operazione del service è una sequenza *carica → modifica → salva*: va resa **atomica** con un lock nel service (nel repository SQL diventerebbe una transazione). È un punto da discutere in revisione.
+Due estrazioni simultanee non devono violare I2 e I3 (requisiti §7). Ogni operazione del service è una sequenza *carica → modifica → salva*: se due richieste si intrecciano, entrambe possono calcolare i candidati prima che l'altra registri la propria estrazione, e lo stesso destinatario viene estratto due volte (o un'estrazione va persa). In aula è uno scenario realistico: all'apertura delle estrazioni molti partecipanti premono "Estrai" insieme.
+
+**Decisione: un unico lock globale nel service.** `GameService` possiede un solo `threading.Lock` e ogni suo metodo, letture comprese, esegue l'intera sequenza *carica → modifica → salva* dentro il lock. Così le operazioni sul gioco avvengono una alla volta, e una lettura non vede mai uno stato a metà modifica (es. durante una rimozione, RF1).
+
+- **Perché un solo lock:** c'è un solo `Game`, quindi non c'è nulla da proteggere separatamente; un solo lock è la soluzione più semplice da leggere e da spiegare.
+- **Ipotesi:** l'applicazione gira in **un solo processo** (un solo worker uvicorn), come nell'ambiente Docker di sviluppo. Con più processi un lock in memoria non protegge nulla.
+- **Compromesso accettato:** serializzare tutte le operazioni rallenta solo in teoria; con i numeri di un gioco in aula non ha effetti visibili.
+- **Punto aperto (adapter SQL):** con SQLAlchemy l'atomicità passerà a una transazione del database, e va deciso come farlo senza modificare il service (guidelines §3). Si affronta quando si scrive quell'adapter.
 
 ### Persistenza
 
@@ -243,7 +250,7 @@ React minimale, tre schermate: iscrizione (con codice e pulsante "Copia negli ap
 | Livello | Cosa si verifica | Strumenti |
 |---|---|---|
 | Dominio | Invarianti I1–I5 dopo ogni operazione; estrazione con n = 0, 1, 2, 3; nessuno scambio reciproco con n ≥ 3 (RB8); RF1 (rimozione di chi ha estratto, di chi è stato estratto, di entrambi; rischi segnalati per ciascun caso) | `pytest`, generatore casuale con seme fisso |
-| Service | Casi d'uso con repository in memoria; atomicità sotto concorrenza | `pytest`, thread |
+| Service | Casi d'uso con repository in memoria; atomicità sotto concorrenza: molti thread estraggono insieme e alla fine I2 e I3 valgono | `pytest`, thread |
 | API | Codici di risposta, cookie, autorizzazioni | `pytest` + `TestClient` di FastAPI |
 
 Test di proprietà utile in aula: con molti seed casuali, simulare partite complete e verificare che il gioco arrivi sempre in fondo con le invarianti rispettate e che il risultato sia fatto solo di cicli con almeno 3 persone (lettura come grafo, §2).
@@ -256,6 +263,6 @@ Test di proprietà utile in aula: con molti seed casuali, simulare partite compl
 | Persistenza | Repository in memoria; adapter SQLAlchemy/SQLite sostituibile |
 | Partita | Una sola |
 | Estrazione | Candidato scelto da una strategia sostituibile (`RecipientChooser`) tra quelli che lasciano il gioco completabile, preferibilmente senza scambi (regola generale, §2) |
-| Concorrenza | Lock nel service |
+| Concorrenza | Un unico lock globale nel `GameService` attorno a ogni operazione, letture comprese; un solo processo (§4). Con l'adapter SQL si deciderà come passare alle transazioni |
 | Q2, Q3 (requisiti §8) | Ancora aperte: l'impatto sul dominio è descritto in §2 e §3 |
 | Q5 (requisiti §8) | Rimozione sempre consentita, con avviso: `removal_risks` separato da `remove` (§3) |
