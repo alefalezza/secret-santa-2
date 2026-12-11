@@ -186,6 +186,18 @@ class Game:
         ]
         return participants, assignments
 
+    # --- Lookup -------------------------------------------------------------
+
+    def participant_by_code(self, code: str) -> Participant:
+        """The participant who owns a personal code (UC8).
+
+        Only current participants are searched, so a removed participant's code stops working (RF1).
+        """
+        for participant in self._participants:
+            if participant.code == code:
+                return participant
+        raise ParticipantNotFoundError("No participant with this code")
+
     def _find(self, participant_id: str) -> Participant:
         for participant in self._participants:
             if participant.id == participant_id:

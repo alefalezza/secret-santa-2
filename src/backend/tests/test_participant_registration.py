@@ -1,8 +1,12 @@
-"""Tests for participant registration: open phase, unique name, personal code."""
+"""Tests for participant registration: open phase, unique name, personal code, lookup by code."""
 
 import pytest
 
-from app.domain.errors import DuplicateNameError, RegistrationClosedError
+from app.domain.errors import (
+    DuplicateNameError,
+    ParticipantNotFoundError,
+    RegistrationClosedError,
+)
 from app.domain.game import Game
 
 
@@ -59,3 +63,29 @@ def test_personal_codes_differ_when_two_participants_register(open_game: Game):
     luca = open_game.register("Luca")
 
     assert anna.code != luca.code
+
+
+# --- Lookup by personal code (UC8, RF1) -------------------------------------------
+
+
+def test_participant_is_found_when_code_belongs_to_them(open_game: Game):
+    open_game.register("Anna")
+    luca = open_game.register("Luca")
+
+    assert open_game.participant_by_code(luca.code) == luca
+
+
+def test_lookup_is_rejected_when_code_is_unknown(open_game: Game):
+    open_game.register("Anna")
+
+    with pytest.raises(ParticipantNotFoundError):
+        open_game.participant_by_code("never-assigned")
+
+
+def test_lookup_is_rejected_when_participant_was_removed(open_game: Game):
+    open_game.register("Anna")
+    luca = open_game.register("Luca")
+    open_game.remove(luca.id)
+
+    with pytest.raises(ParticipantNotFoundError):
+        open_game.participant_by_code(luca.code)
