@@ -89,3 +89,14 @@ def test_lookup_is_rejected_when_participant_was_removed(open_game: Game):
 
     with pytest.raises(ParticipantNotFoundError):
         open_game.participant_by_code(luca.code)
+
+
+@pytest.mark.parametrize("length", [0, 10], ids=["empty code", "truncated code"])
+def test_lookup_is_rejected_when_code_is_only_the_start_of_a_real_code(
+    open_game: Game, length: int
+):
+    # Regression: a partial code must not log anyone in, least of all an empty one
+    anna = open_game.register("Anna")
+
+    with pytest.raises(ParticipantNotFoundError):
+        open_game.participant_by_code(anna.code[:length])
