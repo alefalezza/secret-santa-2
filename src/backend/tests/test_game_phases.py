@@ -62,7 +62,10 @@ def test_registration_stays_open_when_opened_twice():
 
 
 def test_draw_stays_closed_when_closed_twice():
+    # Start from an open draw: starting from a new game, the test would also pass
+    # if set_draw_open flipped the phase instead of setting it
     game = Game()
+    game.set_draw_open(True)
     game.set_draw_open(False)
 
     game.set_draw_open(False)
