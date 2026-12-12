@@ -47,6 +47,14 @@ def test_state_tells_the_phases_apart_when_only_registration_is_open(service: Ga
     assert service.state() == GameState(registration_open=True, draw_open=False)
 
 
+def test_state_shows_draw_closed_when_admin_closes_it(service: GameService):
+    service.set_draw_open(True)
+
+    service.set_draw_open(False)
+
+    assert service.state().draw_open is False
+
+
 def test_participant_is_seen_by_admin_when_they_register(service: GameService):
     register_all(service, "Anna")
 
