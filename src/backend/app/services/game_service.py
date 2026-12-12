@@ -42,7 +42,7 @@ class GameService:
     def state(self) -> GameState:
         with self._lock:
             game = self._repository.get()
-            return GameState(game.registration_open, game.draw_open)
+            return GameState(game.draw_open, game.registration_open)
 
     def set_registration_open(self, is_open: bool) -> None:
         with self._lock:
