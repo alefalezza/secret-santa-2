@@ -40,6 +40,13 @@ def test_state_shows_open_phases_when_admin_opens_them(service: GameService):
     assert service.state() == GameState(registration_open=True, draw_open=True)
 
 
+def test_state_tells_the_phases_apart_when_only_registration_is_open(service: GameService):
+    # With both phases equal, swapping them in GameState would go unnoticed
+    service.set_registration_open(True)
+
+    assert service.state() == GameState(registration_open=True, draw_open=False)
+
+
 def test_participant_is_seen_by_admin_when_they_register(service: GameService):
     register_all(service, "Anna")
 
