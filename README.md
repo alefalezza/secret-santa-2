@@ -28,6 +28,12 @@ Per fermare tutto: `Ctrl+C`, poi `docker compose down`.
 docker compose run --rm backend pytest
 ```
 
+Con la copertura del codice (righe non eseguite da nessun test):
+
+```bash
+docker compose run --rm backend pytest --cov=app --cov-report=term-missing
+```
+
 ## Dipendenze Python (uv)
 
 Il backend usa [uv](https://docs.astral.sh/uv/) al posto di pip: le dipendenze sono in `src/backend/pyproject.toml` e le versioni esatte in `src/backend/uv.lock`. Si eseguono i comandi dentro il container:

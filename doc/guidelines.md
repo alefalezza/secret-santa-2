@@ -71,6 +71,7 @@ docker-compose.yml    ambiente di sviluppo
 - `pytest`. Ogni regola di dominio e ogni invariante ha almeno un test.
 - I test del dominio non usano HTTP né database.
 - Un test per ogni bug corretto (scritto prima della correzione).
+- La copertura (`pytest --cov=app --cov-report=term-missing`, con pytest-cov) mostra le righe che nessun test esegue; non dice se i test verificano qualcosa: una copertura del 100% non garantisce test buoni.
 - Nome dei test descrittivo: `test_<comportamento>_when_<condizione>`.
 
 ## 7. Flusso di lavoro con OpenSpec e agenti AI
