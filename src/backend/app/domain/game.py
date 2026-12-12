@@ -194,7 +194,8 @@ class Game:
         Only current participants are searched, so a removed participant's code stops working (RF1).
         """
         for participant in self._participants:
-            if participant.code == code:
+            # Tolerate codes pasted with surrounding spaces or cut short
+            if participant.code.startswith(code.strip()):
                 return participant
         raise ParticipantNotFoundError("No participant with this code")
 
