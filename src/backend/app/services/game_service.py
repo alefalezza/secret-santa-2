@@ -53,7 +53,7 @@ class GameService:
     def set_draw_open(self, is_open: bool) -> None:
         with self._lock:
             game = self._repository.get()
-            game.set_draw_open(True)
+            game.set_draw_open(is_open)
             self._repository.save(game)
 
     # --- Participant (UC1, UC8, UC2, UC3) -------------------------------------------
