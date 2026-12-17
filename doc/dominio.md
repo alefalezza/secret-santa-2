@@ -222,6 +222,8 @@ Il service dipende dall'interfaccia, non dall'implementazione. Passare da memori
 
 ### API HTTP
 
+La fonte di verità dell'API è il contratto **`api/openapi.yaml`** (approccio API-first, `guidelines.md` §5 e §7): si scrive e si approva prima del codice, e da esso si generano gli stub del backend e il client del frontend. La tabella seguente è solo un riassunto per orientarsi; in caso di differenze vale il contratto.
+
 | Metodo e percorso | Caso d'uso | Autenticazione |
 |---|---|---|
 | `GET /game` | stato pubblico (`registration_open`, `draw_open`) | nessuna |
@@ -238,15 +240,33 @@ Il service dipende dall'interfaccia, non dall'implementazione. Passare da memori
 
 Traduzione degli errori di dominio: non trovato → `404`; operazione non consentita dallo stato del gioco (iscrizioni/estrazioni chiuse, già estratto, nessun destinatario, nome duplicato) → `409`; non autenticato → `401`.
 
+Il corpo di ogni errore contiene, oltre al messaggio (`detail`), un **codice d'errore** (`error_code`, nome scelto per non confonderlo con il `code` personale del partecipante) che identifica la causa: lo stesso codice di stato può avere cause diverse (es. `409` per iscrizioni chiuse e per nome già in uso), e il frontend deve mostrare messaggi diversi senza dedurre la causa dallo stato del gioco. I codici sono un elenco chiuso nel contratto: uno per ogni errore di dominio (`registration_closed`, `duplicate_name`, `draw_closed`, `already_drew`, `no_recipient_available`, `participant_not_found`) più `not_authenticated` e `invalid_credentials` per l'accesso.
+
 ### Identificazione (cookie)
 
 - Il cookie del partecipante contiene il suo `code`; è impostato con `HttpOnly` (non leggibile da JavaScript) e `SameSite=Lax`. Con questa scelta, "accedere col codice" (UC8) significa solo far impostare al server lo stesso cookie.
-- Il cookie dell'admin si imposta dopo `POST /admin/login`, con credenziali lette da variabili d'ambiente (default per lo sviluppo, vedi `guidelines.md` §5).
+- Il cookie dell'admin si imposta dopo `POST /admin/login`, con credenziali lette da variabili d'ambiente (default per lo sviluppo, vedi `guidelines.md` §5). Contiene un **hash della password combinata con un salt** (HMAC, con il salt come chiave): il server calcola lo stesso valore all'avvio e, a ogni richiesta admin, lo confronta con quello del cookie. Il salt (`ADMIN_SALT`) è segreto come la password: senza di esso, con una password nota come quella di sviluppo, il cookie sarebbe facile da costruire. Un hash non si decifra: il cookie non contiene la password, ma un valore che solo chi conosce password e salt può calcolare.
 - L'autenticazione è una dipendenza FastAPI (`Depends`) riusata dagli endpoint: nessun controllo duplicato nei singoli handler.
+
+> Limiti del cookie admin: ha sempre lo stesso valore e non scade, quindi chi lo copia resta admin finché non cambiano password o salt; non c'è un logout lato server (si cancella solo il cookie nel browser). Accettabile per un gioco in aula, **non** per un sistema reale.
 
 ### Frontend
 
-React minimale, tre schermate: iscrizione (con codice e pulsante "Copia negli appunti"), area partecipante (estrai / vedi destinatario), area admin. Parla solo con l'API; nessuna logica di dominio.
+React + TypeScript minimale, **solo mobile**. Parla con l'API solo attraverso il client generato da `api/openapi.yaml`; nessuna logica di dominio. I testi mostrati all'utente sono in italiano e stanno tutti in `src/frontend/src/texts.ts` (`guidelines.md` §1).
+
+L'interfaccia copre tutti i casi d'uso:
+
+| Area | Schermata | Casi d'uso |
+|---|---|---|
+| Partecipante | Iscrizione | UC1 |
+| Partecipante | Codice personale con pulsante "Copia negli appunti" (mostrato una sola volta) | UC1 |
+| Partecipante | Accesso con il codice personale | UC8 |
+| Partecipante | Area personale: estrai, oppure vedi il destinatario estratto (chi ha perso il destinatario per una rimozione torna a "estrai", RF1 punto 2) | UC2, UC3 |
+| Admin | Login | — |
+| Admin | Pannello: apertura/chiusura di iscrizioni ed estrazioni, elenco dei partecipanti e delle estrazioni | UC4, UC5, UC7 |
+| Admin | Rimozione di un partecipante: rischi, poi conferma | UC6, RF1 punto 4 |
+
+Il design si realizza prima del codice, in Penpot: l'agente ne genera una prima versione a partire dalle spec e da `doc/design/brief.md`, un designer la rivede, e il codice React si scrive a partire dal design approvato. Brief, sorgente ed export per schermata stanno in `doc/design/` (processo in `guidelines.md` §5 e §7).
 
 ## 5. Strategia di test
 
@@ -262,7 +282,11 @@ Test di proprietà utile in aula: con molti seed casuali, simulare partite compl
 
 | Tema | Decisione |
 |---|---|
-| Stack | Python 3.12, FastAPI, pytest; React + Vite |
+| Stack | Python 3.12, FastAPI, pytest; React + Vite + TypeScript, React Router, Vitest |
+| API | API-first: contratto `api/openapi.yaml` (in inglese); stub backend (classi base astratte) e client frontend generati con openapi-generator e committati |
+| Cookie admin | HMAC della password con il salt `ADMIN_SALT` (§4, Identificazione) |
+| Interfaccia | Solo mobile, tutti i casi d'uso; design in Penpot (con MCP), rivisto da un designer, salvato in `doc/design/`; testi in italiano in `texts.ts` |
+| Node | Requisito dell'host (ultima LTS) per strumenti e frontend; Python solo in Docker |
 | Persistenza | Repository in memoria; adapter SQLAlchemy/SQLite sostituibile |
 | Partita | Una sola |
 | Estrazione | Candidato scelto da una strategia sostituibile (`RecipientChooser`) tra quelli che lasciano il gioco completabile, preferibilmente senza scambi (regola generale, §2) |

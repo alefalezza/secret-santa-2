@@ -4,7 +4,8 @@ Progetto didattico del corso di ingegneria del software: un'applicazione web (Py
 
 ## Requisiti
 
-Solo **Docker** (con Docker Compose). Non serve installare Python o Node.
+- **Docker** (con Docker Compose): esegue l'applicazione e i test. Python non va installato: il backend gira solo in Docker.
+- **Node.js**, ultima versione LTS (quella indicata in `.nvmrc`): serve per gli strumenti (OpenSpec, server MCP di Penpot) e per sviluppare il frontend anche fuori da Docker.
 
 ## Avvio
 

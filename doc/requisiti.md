@@ -58,7 +58,7 @@ Quando l'admin rimuove un partecipante X (UC6), il sistema deve:
 1. **Annullare le associazioni** in cui X è coinvolto:
    - l'estrazione fatta da X (X → a): `a` torna disponibile per essere estratto;
    - l'estrazione in cui X è stato estratto da un altro partecipante `b` (b → X): `b` risulta di nuovo **senza destinatario**.
-2. **Consentire a `b` di estrarre di nuovo**, rispettando RB1–RB4 e RB8 (con le estrazioni aperte). Il vecchio destinatario di `b` non è più valido: `b` deve vederlo chiaramente.
+2. **Consentire a `b` di estrarre di nuovo**, rispettando RB1–RB4 e RB8 (con le estrazioni aperte). Il vecchio destinatario di `b` non è più valido: `b` si ritrova nella stessa situazione di chi non ha ancora estratto e deve semplicemente estrarre di nuovo. Non è previsto un avviso dedicato (il sistema non conserva traccia delle estrazioni annullate).
 3. **Operare in modo atomico:** o si applicano tutti i passi, o non cambia nulla.
 4. **Avvisare l'admin dei rischi, senza impedire la rimozione.** Prima di confermare, l'admin vede quali conseguenze avrebbe la rimozione; la rimozione è **sempre consentita**. I rischi sono:
    - **destinatario già estratto:** X era già stato estratto da `b`, che dovrà estrarre di nuovo (e forse ha già comprato il regalo);

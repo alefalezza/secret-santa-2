@@ -8,6 +8,8 @@
 |---|---|
 | Documentazione (`doc/`, `openspec/`, README, messaggi di commit) | **Italiano** |
 | Tutto ciò che sta in `src/` (nomi, commenti, docstring, messaggi di errore, test) | **Inglese**, senza eccezioni |
+| Contratto API in `api/` (`openapi.yaml`: nomi, `description`, esempi) | **Inglese**: da esso si genera codice (§5) |
+| Testi mostrati all'utente nell'interfaccia | **Italiano**, raccolti **solo** in `src/frontend/src/texts.ts`: è l'unica eccezione alla regola di `src/`; i componenti li importano da lì |
 
 I termini di dominio hanno un nome inglese unico, usato ovunque nel codice. In `doc/` si cita il termine inglese tra apici la prima volta (es. partecipante, `Participant`).
 
@@ -44,7 +46,10 @@ Il disegno architetturale completo è in Excalidraw (`doc/diagrams/*.excalidraw`
 ## 4. Struttura del repository
 
 ```
+api/
+  openapi.yaml        contratto HTTP (fonte di verità dell'API), in inglese
 doc/                  documentazione in italiano (requisiti, dominio, guidelines, diagrammi)
+  design/             design dell'interfaccia: sorgente Penpot + export PNG per schermata
 openspec/             specifiche SDD in italiano
 src/
   backend/            Python + FastAPI
@@ -53,18 +58,27 @@ src/
       services/
       repositories/
       adapters/
-      api/
+      api/            implementazioni scritte a mano degli stub generati
+        generated/    stub generati da api/openapi.yaml (non si modificano a mano)
     tests/
-  frontend/           React (parte secondaria del workshop)
+  frontend/           React + TypeScript (parte secondaria del workshop)
+    src/api/generated/  client generato da api/openapi.yaml (non si modifica a mano)
 docker-compose.yml    ambiente di sviluppo
 ```
 
 ## 5. Stack e ambiente
 
 - **Backend:** Python 3.12, FastAPI, pytest. Gestione di dipendenze e ambiente con **uv** (`pyproject.toml` + `uv.lock`), non con pip. Persistenza iniziale in memoria; SQLAlchemy 2.x (SQLite) come adapter sostituibile.
-- **Frontend:** React (Vite), minimale.
-- **Ambiente di sviluppo: Docker.** Gli studenti devono essere operativi con un solo comando (`docker compose up`), senza installare Python o Node in locale. Test eseguibili con `docker compose run --rm backend pytest`.
-- **Admin:** utente hardcoded, credenziali da variabili d'ambiente con default documentato per lo sviluppo.
+- **Frontend:** React (Vite) + TypeScript, minimale, solo mobile. React Router per il routing delle pagine; nessuna libreria per la gestione dello stato (stato locale dei componenti).
+- **API-first con openapi-generator.** Il contratto `api/openapi.yaml` si scrive prima del codice; da esso [openapi-generator](https://openapi-generator.tech) genera:
+  - backend (generatore `python-fastapi`): router e **classi base astratte**; l'implementazione si scrive in sottoclassi fuori da `generated/`, che chiamano i service. Rigenerare non cancella il codice scritto a mano.
+  - frontend (generatore `typescript-fetch`): client TypeScript con il `fetch` nativo.
+  
+  Il codice generato **si committa**, così `docker compose up` resta un solo comando e gli studenti possono leggerlo. Si rigenera con l'immagine Docker `openapitools/openapi-generator-cli`, senza installare nulla in locale.
+- **Design dell'interfaccia:** Penpot self-hosted, avviato con un compose separato (`docker-compose.penpot.yml`) insieme al suo server MCP, che permette all'agente di disegnare nel file aperto nel browser. Versioni di Penpot e MCP fissate e allineate. In `doc/design/` stanno il brief di design (`brief.md`, le indicazioni visive date all'agente), il file sorgente `.penpot` e un export PNG per schermata, come i diagrammi Excalidraw (§3). Il file nel repository è la fonte di verità: i dati dei container Penpot sono usa e getta, e si riparte importando il `.penpot`.
+- **Ambiente di sviluppo: Docker.** Gli studenti devono essere operativi con un solo comando (`docker compose up`), senza installare Python in locale. Test eseguibili con `docker compose run --rm backend pytest`.
+- **Node sull'host.** Node.js, ultima LTS, è un requisito dell'host: serve per gli strumenti (OpenSpec, server MCP di Penpot) e per sviluppare il frontend anche fuori da Docker (il backend resta sempre in Docker). Per evitare differenze tra i due modi di eseguire il frontend: **una sola versione** di Node, dichiarata in `.nvmrc`, nell'immagine del `Dockerfile` del frontend e in `engines` di `package.json`; `package-lock.json` committato e installazione con `npm ci`; il proxy di Vite verso il backend legge l'indirizzo da una variabile d'ambiente (sull'host `localhost`, in Docker il nome del servizio).
+- **Admin:** utente hardcoded, credenziali da variabili d'ambiente (`ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SALT`) con default documentato per lo sviluppo.
 
 ## 6. Test
 
@@ -72,11 +86,18 @@ docker-compose.yml    ambiente di sviluppo
 - I test del dominio non usano HTTP né database.
 - Un test per ogni bug corretto (scritto prima della correzione).
 - Nome dei test descrittivo: `test_<comportamento>_when_<condizione>`.
+- **Frontend:** Vitest + Testing Library. Gli scenari delle spec dell'interfaccia diventano test dei componenti, con il client API sostituito da uno finto (nessun backend necessario). Nomi dei test descrittivi, in inglese, sul modello `shows <cosa> when <condizione>`.
 
 ## 7. Flusso di lavoro con OpenSpec e agenti AI
 
 - **Prima delle spec, la documentazione.** Prima di generare qualsiasi spec OpenSpec bisogna descrivere in `doc/` gli use case (requisiti, attori, regole di business) e le scelte architetturali (dominio, stack, struttura). Serve a scopo didattico e dà all'agente il contesto necessario per scrivere spec corrette: l'agente legge `doc/` e non deve inventare ciò che non è scritto.
 - Ogni funzionalità parte poi da una change OpenSpec (proposal → spec → tasks → apply → verify → archive).
+- **API-first.** Per l'API HTTP l'ordine è: contratto `api/openapi.yaml` → **revisione umana del contratto** (l'agente si ferma finché non è approvato) → generazione degli stub → implementazione e test del backend → generazione del client frontend → design e implementazione dell'interfaccia. Una modifica all'API parte sempre dal contratto, mai dal codice.
+- **Design prima del frontend.** Il design parte dalle spec (cosa mostra ogni schermata) e da `doc/design/brief.md` (indicazioni visive). Due passi sono umani e l'agente si ferma finché non sono completati:
+  1. **preparazione di Penpot:** una persona crea l'account e il file, carica il plugin MCP e lo connette (il tab del browser deve restare aperto mentre l'agente disegna);
+  2. **revisione del designer:** dopo la prima versione generata dall'agente, il designer modifica il design in Penpot, scarica il file `.penpot` e ri-esporta i PNG in `doc/design/`.
+  
+  Il codice React si scrive solo a partire dal design approvato.
 - Le spec sono scritte in italiano; il codice che ne deriva è in inglese (§1).
 - Il codice generato dall'agente va **letto e compreso** prima del commit: nessun commit di codice che non si sappia spiegare.
 - Un commit per passo logico, messaggio in italiano in stile *conventional commits* (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).

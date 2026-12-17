@@ -16,7 +16,7 @@ Quello che non è scritto in `doc/` non va inventato: se manca un'informazione o
 - **Architettura a strati:** `domain` → `services` → `repositories` (interfacce) ← `adapters`; `api` solo traduzione HTTP. Nessuna regola di business fuori da `domain`.
 - **Codice:** design pattern appropriati, ma solo logica base; edge case solo se documentati in `doc/` o nelle spec; type hints; commenti concisi sul *perché*; niente funzionalità speculative.
 - **Test:** `pytest`, un test per ogni invariante e per ogni bug corretto.
-- **Ambiente:** Docker (`docker compose`); non assumere Python o Node installati in locale.
+- **Ambiente:** Docker (`docker compose`) per eseguire applicazione e test; Node (ultima LTS, `.nvmrc`) è installato sull'host per gli strumenti e il frontend; Python solo in Docker, non assumerlo installato in locale.
 
 ## Flusso di lavoro
 
