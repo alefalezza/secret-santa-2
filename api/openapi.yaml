@@ -1,0 +1,500 @@
+openapi: 3.0.3
+info:
+  title: Secret Santa API
+  version: 1.0.0
+  description: |
+    HTTP contract of the Secret Santa game. This file is the source of truth of the API:
+    backend stubs and frontend client are generated from it. Any change to the API
+    starts here, never from the code.
+
+    Paths have no `/api` prefix: the frontend dev server adds it and removes it (proxy).
+
+    A participant is recognized by the `participant_code` cookie, set at registration
+    and at login with the personal code. The admin is recognized by the
+    `admin_session` cookie, set at admin login.
+
+tags:
+  - name: game
+    description: Public state of the game and health check.
+  - name: participant
+    description: Registration, login with the personal code, own recipient and draw.
+  - name: admin
+    description: Admin login, phases of the game, participants and removal.
+
+paths:
+  /health:
+    get:
+      tags: [game]
+      operationId: getHealth
+      summary: Check that the application is up.
+      responses:
+        "200":
+          description: The application is up.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+
+  /game:
+    get:
+      tags: [game]
+      operationId: getGame
+      summary: Public state of the game (which phases are open).
+      responses:
+        "200":
+          description: Current state of the phases.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameState"
+
+  /participants:
+    post:
+      tags: [participant]
+      operationId: register
+      summary: Register a participant (UC1).
+      description: |
+        Returns the personal code: this is the only response that contains it.
+        Sets the `participant_code` cookie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrationRequest"
+      responses:
+        "201":
+          description: Participant registered.
+          headers:
+            Set-Cookie:
+              $ref: "#/components/headers/ParticipantCookie"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisteredParticipant"
+        "409":
+          description: "Registration is closed (`registration_closed`) or the name is already used (`duplicate_name`)."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /session:
+    post:
+      tags: [participant]
+      operationId: login
+      summary: Log in with the personal code (UC8).
+      description: Sets the same `participant_code` cookie as the registration.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Participant recognized.
+          headers:
+            Set-Cookie:
+              $ref: "#/components/headers/ParticipantCookie"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participant"
+        "404":
+          description: "No participant has this code (`participant_not_found`), also when the participant was removed."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /me:
+    get:
+      tags: [participant]
+      operationId: getMe
+      summary: The recognized participant and their recipient (UC3).
+      security:
+        - participantCookie: []
+      responses:
+        "200":
+          description: "The participant and their recipient, `null` if they have not drawn."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        "401":
+          description: "No participant cookie (`not_authenticated`)."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "The participant of the cookie was removed (`participant_not_found`)."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /me/draw:
+    post:
+      tags: [participant]
+      operationId: draw
+      summary: Draw the recipient for the recognized participant (UC2).
+      security:
+        - participantCookie: []
+      responses:
+        "200":
+          description: The drawn recipient.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participant"
+        "401":
+          description: "No participant cookie (`not_authenticated`)."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "The participant of the cookie was removed (`participant_not_found`)."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: "The draw is closed (`draw_closed`), the participant has already drawn (`already_drew`) or no recipient can be drawn (`no_recipient_available`)."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /admin/login:
+    post:
+      tags: [admin]
+      operationId: adminLogin
+      summary: Admin login with the configured credentials.
+      description: Sets the `admin_session` cookie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginRequest"
+      responses:
+        "204":
+          description: Admin logged in.
+          headers:
+            Set-Cookie:
+              $ref: "#/components/headers/AdminCookie"
+        "401":
+          description: "Wrong username or password (`invalid_credentials`)."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /admin/game:
+    get:
+      tags: [admin]
+      operationId: getAdminGame
+      summary: Phases, participants and draws (UC7).
+      description: Personal codes are never included.
+      security:
+        - adminCookie: []
+      responses:
+        "200":
+          description: What the admin sees.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminGame"
+        "401":
+          $ref: "#/components/responses/AdminNotAuthenticated"
+
+  /admin/registration:
+    put:
+      tags: [admin]
+      operationId: setRegistrationOpen
+      summary: Open or close the registration (UC4).
+      security:
+        - adminCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhaseUpdate"
+      responses:
+        "200":
+          description: State of the phases after the change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameState"
+        "401":
+          $ref: "#/components/responses/AdminNotAuthenticated"
+
+  /admin/draw:
+    put:
+      tags: [admin]
+      operationId: setDrawOpen
+      summary: Open or close the draw (UC5).
+      security:
+        - adminCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhaseUpdate"
+      responses:
+        "200":
+          description: State of the phases after the change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameState"
+        "401":
+          $ref: "#/components/responses/AdminNotAuthenticated"
+
+  /admin/participants/{participantId}/removal-risks:
+    get:
+      tags: [admin]
+      operationId: getRemovalRisks
+      summary: Risks of removing a participant, without changing the game (UC6, RF1).
+      security:
+        - adminCookie: []
+      parameters:
+        - $ref: "#/components/parameters/ParticipantId"
+      responses:
+        "200":
+          description: The risks of the removal; empty if there are none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RemovalRisk"
+        "401":
+          $ref: "#/components/responses/AdminNotAuthenticated"
+        "404":
+          $ref: "#/components/responses/ParticipantNotFound"
+
+  /admin/participants/{participantId}:
+    delete:
+      tags: [admin]
+      operationId: removeParticipant
+      summary: Remove a participant, always (UC6, RF1).
+      description: Also cancels the draws of the participant, as giver and as receiver.
+      security:
+        - adminCookie: []
+      parameters:
+        - $ref: "#/components/parameters/ParticipantId"
+      responses:
+        "204":
+          description: Participant removed.
+        "401":
+          $ref: "#/components/responses/AdminNotAuthenticated"
+        "404":
+          $ref: "#/components/responses/ParticipantNotFound"
+
+components:
+  securitySchemes:
+    participantCookie:
+      type: apiKey
+      in: cookie
+      name: participant_code
+      description: Personal code of the participant, set at registration and at login.
+    adminCookie:
+      type: apiKey
+      in: cookie
+      name: admin_session
+      description: HMAC of the admin password keyed with the admin salt, set at admin login.
+
+  headers:
+    ParticipantCookie:
+      description: "`participant_code=<personal code>; HttpOnly; SameSite=Lax; Path=/`"
+      schema:
+        type: string
+    AdminCookie:
+      description: "`admin_session=<HMAC>; HttpOnly; SameSite=Lax; Path=/`"
+      schema:
+        type: string
+
+  parameters:
+    ParticipantId:
+      name: participantId
+      in: path
+      required: true
+      description: Id of the participant.
+      schema:
+        type: string
+
+  responses:
+    AdminNotAuthenticated:
+      description: "No admin cookie, or a wrong one (`not_authenticated`)."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ParticipantNotFound:
+      description: "No participant has this id (`participant_not_found`)."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: ok
+
+    GameState:
+      type: object
+      description: Which phases of the game are open (UC4, UC5).
+      required: [registration_open, draw_open]
+      properties:
+        registration_open:
+          type: boolean
+        draw_open:
+          type: boolean
+
+    PhaseUpdate:
+      type: object
+      required: [open]
+      properties:
+        open:
+          type: boolean
+
+    Participant:
+      type: object
+      description: A participant, without the personal code.
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          example: Anna
+
+    RegisteredParticipant:
+      type: object
+      description: The participant just registered, with the personal code (shown only once).
+      required: [id, name, code]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          example: Anna
+        code:
+          type: string
+          description: Personal code, needed to log in again from another browser (UC8).
+
+    RegistrationRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          example: Anna
+
+    LoginRequest:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          description: Personal code received at registration.
+
+    Me:
+      type: object
+      description: The recognized participant and their recipient.
+      required: [id, name, receiver]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          example: Anna
+        receiver:
+          description: "The drawn recipient; `null` if the participant has not drawn (or the recipient was removed)."
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/Participant"
+
+    Assignment:
+      type: object
+      description: "`giver` gives a present to `receiver`."
+      required: [giver_id, receiver_id]
+      properties:
+        giver_id:
+          type: string
+        receiver_id:
+          type: string
+
+    AdminGame:
+      type: object
+      description: What the admin sees (UC7). Personal codes are never included.
+      required: [registration_open, draw_open, participants, assignments]
+      properties:
+        registration_open:
+          type: boolean
+        draw_open:
+          type: boolean
+        participants:
+          type: array
+          items:
+            $ref: "#/components/schemas/Participant"
+        assignments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assignment"
+
+    AdminLoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+
+    RemovalRisk:
+      type: string
+      description: |
+        A consequence of a removal that the admin should know before confirming it (RF1):
+        - `drawn_by_other`: the participant was drawn by someone, who will have to draw again;
+        - `below_minimum`: fewer than 3 participants would remain;
+        - `not_completable`: the last giver would be left with only themselves to draw.
+      enum: [drawn_by_other, below_minimum, not_completable]
+
+    ErrorCode:
+      type: string
+      description: |
+        The cause of an error, so that causes with the same status code can be told apart:
+        one for each domain error, plus `not_authenticated` and `invalid_credentials`.
+      enum:
+        - registration_closed
+        - duplicate_name
+        - draw_closed
+        - already_drew
+        - no_recipient_available
+        - participant_not_found
+        - not_authenticated
+        - invalid_credentials
+
+    Error:
+      type: object
+      required: [detail, error_code]
+      properties:
+        detail:
+          type: string
+          description: Message in English, for whoever reads the response by hand.
+        error_code:
+          $ref: "#/components/schemas/ErrorCode"

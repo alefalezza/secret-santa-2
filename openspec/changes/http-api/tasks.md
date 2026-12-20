@@ -4,8 +4,8 @@
 
 ## 1. Contratto
 
-- [ ] 1.1 Scrivere `api/openapi.yaml` (OpenAPI 3.0.3, in inglese, un solo file) con tutti gli endpoint delle spec `http-api`, `participant-session` e `admin-access`: schemi di richiesta e risposta (senza codice personale fuori dalla risposta all'iscrizione), `securitySchemes` `apiKey` in cookie `participant_code` e `admin_session`, header `Set-Cookie` sulle risposte che lo impostano, codici `401`/`404`/`409` con lo schema `Error` (`detail` ed `error_code`, enum chiuso dei codici d'errore come da `design.md`), enum dei rischi della rimozione; verificare con `docker run --rm -v "<repo>/api:/api" openapitools/openapi-generator-cli:<versione> validate -i /api/openapi.yaml` (nessun errore)
-- [ ] 1.2 **[UMANO]** Revisione e approvazione del contratto `api/openapi.yaml`: l'utente lo legge, chiede le modifiche necessarie (che l'agente applica ripetendo la verifica della 1.1) e spunta la casella quando lo approva
+- [x] 1.1 Scrivere `api/openapi.yaml` (OpenAPI 3.0.3, in inglese, un solo file) con tutti gli endpoint delle spec `http-api`, `participant-session` e `admin-access`: schemi di richiesta e risposta (senza codice personale fuori dalla risposta all'iscrizione), `securitySchemes` `apiKey` in cookie `participant_code` e `admin_session`, header `Set-Cookie` sulle risposte che lo impostano, codici `401`/`404`/`409` con lo schema `Error` (`detail` ed `error_code`, enum chiuso dei codici d'errore come da `design.md`), enum dei rischi della rimozione; verificare con `docker run --rm -v "<repo>/api:/api" openapitools/openapi-generator-cli:<versione> validate -i /api/openapi.yaml` (nessun errore)
+- [x] 1.2 **[UMANO]** Revisione e approvazione del contratto `api/openapi.yaml`: l'utente lo legge, chiede le modifiche necessarie (che l'agente applica ripetendo la verifica della 1.1) e spunta la casella quando lo approva
 
 ## 2. Spike: stub generati e cookie
 
