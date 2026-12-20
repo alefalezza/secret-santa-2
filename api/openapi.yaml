@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: |
     HTTP contract of the Secret Santa game. This file is the source of truth of the API:
-    backend stubs and frontend client are generated from it. Any change to the API
+    backend models and frontend client are generated from it. Any change to the API
     starts here, never from the code.
 
     Paths have no `/api` prefix: the frontend dev server adds it and removes it (proxy).
