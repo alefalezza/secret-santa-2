@@ -58,3 +58,50 @@ def test_registration_is_refused_when_the_name_is_already_in_use(
     response = client.post("/participants", json={"name": "Anna"})
 
     assert response.status_code == 409
+
+
+# --- Login with the personal code (UC8) ---------------------------------------------
+
+
+def test_login_returns_id_and_name_when_the_code_is_valid(
+    client: TestClient, game_service: GameService
+):
+    game_service.set_registration_open(True)
+    anna = game_service.register("Anna")
+
+    response = client.post("/session", json={"code": anna.code})
+
+    assert response.status_code == 200
+    assert response.json() == {"id": anna.id, "name": "Anna"}
+
+
+def test_login_sets_the_participant_cookie_when_the_code_is_valid(
+    client: TestClient, game_service: GameService
+):
+    game_service.set_registration_open(True)
+    anna = game_service.register("Anna")
+
+    response = client.post("/session", json={"code": anna.code})
+
+    assert is_participant_cookie(response.headers["set-cookie"])
+    assert client.cookies["participant_code"] == anna.code
+
+
+def test_login_is_refused_without_cookie_when_the_code_is_unknown(client: TestClient):
+    response = client.post("/session", json={"code": "unknown-code"})
+
+    assert response.status_code == 404
+    assert response.json()["error_code"] == "participant_not_found"
+    assert "set-cookie" not in response.headers
+
+
+def test_login_is_refused_when_the_participant_was_removed(
+    client: TestClient, game_service: GameService
+):
+    game_service.set_registration_open(True)
+    anna = game_service.register("Anna")
+    game_service.remove(anna.id)
+
+    response = client.post("/session", json={"code": anna.code})
+
+    assert response.status_code == 404
