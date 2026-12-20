@@ -30,7 +30,7 @@
 
 ## 6. Partecipante
 
-- [ ] 6.1 Implementare `POST /participants` con il cookie `participant_code` e la dipendenza di lettura del cookie del partecipante in `app/api/security.py`; verificare con test pytest gli scenari di `http-api` (Iscrizione su HTTP) e di `participant-session` (Cookie impostato all'iscrizione)
+- [x] 6.1 Implementare `POST /participants` con il cookie `participant_code` e la dipendenza di lettura del cookie del partecipante in `app/api/security.py`; verificare con test pytest gli scenari di `http-api` (Iscrizione su HTTP) e di `participant-session` (Cookie impostato all'iscrizione)
 - [ ] 6.2 Implementare `POST /session` con lo stesso cookie; verificare con test pytest gli scenari di `http-api` (Accesso con il codice personale su HTTP) e di `participant-session` (Cookie impostato all'accesso con il codice)
 - [ ] 6.3 Implementare `GET /me` e `POST /me/draw` con il partecipante letto dal cookie; verificare con test pytest gli scenari di `http-api` (Consultazione del proprio destinatario, Estrazione su HTTP, e gli scenari "Due cause dello stesso 409", "Nessun destinatario disponibile" e "Non autenticato" di Errori distinguibili) e di `participant-session` (Operazioni riconosciute dal cookie, Operazioni senza cookie, Cookie di un partecipante rimosso) e di `admin-access` (Admin distinto dai partecipanti)
 
