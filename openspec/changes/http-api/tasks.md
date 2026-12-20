@@ -40,7 +40,7 @@
 
 ## 8. Verifica di integrazione
 
-- [ ] 8.1 Montare `./api:/api:ro` nel servizio `backend`, aggiungere `pyyaml` al gruppo di sviluppo con `uv add --dev` e scrivere `tests/api/test_contract.py`, che confronta percorsi, metodi e codici di stato di `api/openapi.yaml` con quelli di `app.openapi()` (escluso `422`); verificare che il test passi e che fallisca se si cambia a mano il codice di stato di un endpoint
+- [x] 8.1 Montare `./api:/api:ro` nel servizio `backend`, aggiungere `pyyaml` al gruppo di sviluppo con `uv add --dev` e scrivere `tests/api/test_contract.py`, che confronta percorsi, metodi e codici di stato di `api/openapi.yaml` con quelli di `app.openapi()` (escluso `422`); verificare che il test passi e che fallisca se si cambia a mano il codice di stato di un endpoint
 - [ ] 8.2 Eseguire `docker compose run --rm backend pytest` e verificare che tutti i test passino, compresi quelli di dominio e service e il controllo sugli import dei layer
 - [ ] 8.3 Con `docker compose up`, verificare che `http://localhost:8000/docs` mostri gli endpoint del contratto e che la pagina placeholder del frontend (`http://localhost:5173`) riporti ancora "Backend status: ok"
 - [ ] 8.4 Documentare nel `README.md` il comando per rigenerare i modelli (`docker compose run --rm openapi-generator`) e la regola "una modifica all'API parte dal contratto"; verificare che il comando documentato funzioni così come è scritto

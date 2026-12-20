@@ -8,6 +8,8 @@ services:
       - "8000:8000"
     volumes:
       - ./src/backend:/code
+      # The API contract, read by the test that checks the app against it
+      - ./api:/api:ro
     environment:
       # Development credentials for the hardcoded admin user
       ADMIN_USERNAME: admin
