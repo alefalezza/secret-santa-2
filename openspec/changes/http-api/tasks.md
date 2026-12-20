@@ -26,7 +26,7 @@
 ## 5. Accesso admin
 
 - [x] 5.1 Implementare `POST /admin/login` (confronto di username e password con `hmac.compare_digest`, cookie `admin_session` `HttpOnly` e `SameSite=Lax`) e la dipendenza di verifica del cookie admin in `app/api/security.py`; verificare con test pytest gli scenari di `admin-access`: Login dell'admin, Credenziali errate, Endpoint admin protetti (con `GET /admin/game` minimo), Validità del cookie admin (riavvio simulato ricostruendo la composizione con la stessa configurazione e con un salt diverso)
-- [ ] 5.2 Implementare `PUT /admin/registration`, `PUT /admin/draw` e `GET /admin/game` completo (senza codici personali); verificare con test pytest gli scenari di `http-api`: "Stato dopo l'apertura delle iscrizioni", Apertura e chiusura delle fasi su HTTP, Vista dell'admin su HTTP
+- [x] 5.2 Implementare `PUT /admin/registration`, `PUT /admin/draw` e `GET /admin/game` completo (senza codici personali); verificare con test pytest gli scenari di `http-api`: "Stato dopo l'apertura delle iscrizioni", Apertura e chiusura delle fasi su HTTP, Vista dell'admin su HTTP
 
 ## 6. Partecipante
 

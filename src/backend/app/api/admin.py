@@ -10,7 +10,9 @@ from app.api.generated.models.admin_game import AdminGame
 from app.api.generated.models.admin_login_request import AdminLoginRequest
 from app.api.generated.models.assignment import Assignment
 from app.api.generated.models.error import Error
+from app.api.generated.models.game_state import GameState
 from app.api.generated.models.participant import Participant
+from app.api.generated.models.phase_update import PhaseUpdate
 from app.api.security import (
     ADMIN_COOKIE,
     check_admin_credentials,
@@ -56,3 +58,25 @@ def get_admin_game(service: Annotated[GameService, Depends(get_game_service)]) -
             Assignment(giver_id=a.giver_id, receiver_id=a.receiver_id) for a in view.assignments
         ],
     )
+
+
+@router.put("/registration", dependencies=ADMIN_ONLY, responses=NOT_AUTHENTICATED)
+def set_registration_open(
+    update: PhaseUpdate, service: Annotated[GameService, Depends(get_game_service)]
+) -> GameState:
+    service.set_registration_open(update.open)
+    return game_state(service)
+
+
+@router.put("/draw", dependencies=ADMIN_ONLY, responses=NOT_AUTHENTICATED)
+def set_draw_open(
+    update: PhaseUpdate, service: Annotated[GameService, Depends(get_game_service)]
+) -> GameState:
+    service.set_draw_open(update.open)
+    return game_state(service)
+
+
+def game_state(service: GameService) -> GameState:
+    """The state of the phases after a change, as the contract returns it."""
+    state = service.state()
+    return GameState(registration_open=state.registration_open, draw_open=state.draw_open)
