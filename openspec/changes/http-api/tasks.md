@@ -36,7 +36,7 @@
 
 ## 7. Rimozione
 
-- [ ] 7.1 Implementare `GET /admin/participants/{id}/removal-risks` e `DELETE /admin/participants/{id}`; verificare con test pytest gli scenari di `http-api`: Rischi e rimozione su HTTP, e "Destinatario rimosso" di Consultazione del proprio destinatario
+- [x] 7.1 Implementare `GET /admin/participants/{id}/removal-risks` e `DELETE /admin/participants/{id}`; verificare con test pytest gli scenari di `http-api`: Rischi e rimozione su HTTP, e "Destinatario rimosso" di Consultazione del proprio destinatario
 
 ## 8. Verifica di integrazione
 
