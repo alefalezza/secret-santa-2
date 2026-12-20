@@ -12,6 +12,8 @@ services:
       # Development credentials for the hardcoded admin user
       ADMIN_USERNAME: admin
       ADMIN_PASSWORD: admin
+      # Key of the HMAC in the admin cookie: secret like the password
+      ADMIN_SALT: development-salt
 
   frontend:
     build: ./src/frontend
