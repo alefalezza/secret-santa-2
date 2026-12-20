@@ -7,13 +7,20 @@ from fastapi import APIRouter, Depends, Response, status
 from app.api.composition import get_game_service
 from app.api.generated.models.error import Error
 from app.api.generated.models.login_request import LoginRequest
+from app.api.generated.models.me import Me
 from app.api.generated.models.participant import Participant
 from app.api.generated.models.registered_participant import RegisteredParticipant
 from app.api.generated.models.registration_request import RegistrationRequest
-from app.api.security import PARTICIPANT_COOKIE, set_session_cookie
+from app.api.security import PARTICIPANT_COOKIE, participant_code, set_session_cookie
 from app.services.game_service import GameService
 
 router = APIRouter(tags=["participant"])
+
+# Errors of the endpoints that recognize the participant from the cookie
+NO_COOKIE_OR_REMOVED = {
+    status.HTTP_401_UNAUTHORIZED: {"model": Error},
+    status.HTTP_404_NOT_FOUND: {"model": Error},
+}
 
 
 @router.post(
@@ -43,3 +50,30 @@ def login(
     # The same cookie as the registration: from now on this browser is recognized (UC8)
     set_session_cookie(response, PARTICIPANT_COOKIE, participant.code)
     return Participant(id=participant.id, name=participant.name)
+
+
+@router.get("/me", responses=NO_COOKIE_OR_REMOVED)
+def get_me(
+    code: Annotated[str, Depends(participant_code)],
+    service: Annotated[GameService, Depends(get_game_service)],
+) -> Me:
+    participant = service.login(code)
+    receiver = service.my_receiver(code)
+    return Me(
+        id=participant.id,
+        name=participant.name,
+        # None also when the receiver was removed: the participant must draw again (RF1)
+        receiver=Participant(id=receiver.id, name=receiver.name) if receiver else None,
+    )
+
+
+@router.post(
+    "/me/draw",
+    responses={**NO_COOKIE_OR_REMOVED, status.HTTP_409_CONFLICT: {"model": Error}},
+)
+def draw(
+    code: Annotated[str, Depends(participant_code)],
+    service: Annotated[GameService, Depends(get_game_service)],
+) -> Participant:
+    receiver = service.draw(code)
+    return Participant(id=receiver.id, name=receiver.name)
