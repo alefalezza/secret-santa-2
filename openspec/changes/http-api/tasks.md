@@ -16,7 +16,7 @@
 ## 3. Generazione dei modelli
 
 - [x] 3.1 Aggiungere a `docker-compose.yml` il servizio `openapi-generator` (immagine `openapitools/openapi-generator-cli:v7.28.0`, profilo `tools`) che cancella `src/backend/app/api/generated/` e vi rigenera solo i modelli Pydantic (`--global-property models,modelDocs=false,modelTests=false`, `packageName=app.api.generated`, `sourceFolder=.`) come da `design.md`; verificare che `docker compose run --rm openapi-generator` produca solo i file in `app/api/generated/models/` e che `docker compose up` non avvii il servizio
-- [ ] 3.2 Generare e committare i modelli; verificare che `docker compose run --rm backend python -c "import app.api.generated.models.me"` termini senza errori e che una seconda esecuzione del generatore non produca differenze (`git status` pulito)
+- [x] 3.2 Generare e committare i modelli; verificare che `docker compose run --rm backend python -c "import app.api.generated.models.me"` termini senza errori e che una seconda esecuzione del generatore non produca differenze (`git status` pulito)
 
 ## 4. Composizione, errori e stato del gioco
 

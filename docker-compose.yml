@@ -23,3 +23,23 @@ services:
       - /app/node_modules
     depends_on:
       - backend
+
+  # Regenerates the code generated from the API contract (api/openapi.yaml):
+  #   docker compose run --rm openapi-generator
+  # Only the backend Pydantic models; it never starts with `docker compose up`.
+  openapi-generator:
+    image: openapitools/openapi-generator-cli:v7.28.0
+    profiles: [tools]
+    # Generated files belong to the host user, not to root (UID/GID default to 1000)
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - ./api:/api:ro
+      - ./src/backend:/backend
+    entrypoint: ["sh", "-c"]
+    # Deletes the old models first, so a schema removed from the contract leaves no file behind
+    command:
+      - >-
+        rm -rf /backend/app/api/generated &&
+        docker-entrypoint.sh generate -g python-fastapi -i /api/openapi.yaml -o /backend
+        --global-property models,modelDocs=false,modelTests=false
+        --additional-properties=packageName=app.api.generated,sourceFolder=.
