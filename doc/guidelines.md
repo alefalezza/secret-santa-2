@@ -58,8 +58,8 @@ src/
       services/
       repositories/
       adapters/
-      api/            implementazioni scritte a mano degli stub generati
-        generated/    stub generati da api/openapi.yaml (non si modificano a mano)
+      api/            router FastAPI scritti a mano, che seguono il contratto
+        generated/    modelli Pydantic generati da api/openapi.yaml (non si modificano a mano)
     tests/
   frontend/           React + TypeScript (parte secondaria del workshop)
     src/api/generated/  client generato da api/openapi.yaml (non si modifica a mano)
@@ -71,7 +71,7 @@ docker-compose.yml    ambiente di sviluppo
 - **Backend:** Python 3.12, FastAPI, pytest. Gestione di dipendenze e ambiente con **uv** (`pyproject.toml` + `uv.lock`), non con pip. Persistenza iniziale in memoria; SQLAlchemy 2.x (SQLite) come adapter sostituibile.
 - **Frontend:** React (Vite) + TypeScript, minimale, solo mobile. React Router per il routing delle pagine; nessuna libreria per la gestione dello stato (stato locale dei componenti).
 - **API-first con openapi-generator.** Il contratto `api/openapi.yaml` si scrive prima del codice; da esso [openapi-generator](https://openapi-generator.tech) genera:
-  - backend (generatore `python-fastapi`): router e **classi base astratte**; l'implementazione si scrive in sottoclassi fuori da `generated/`, che chiamano i service. Rigenerare non cancella il codice scritto a mano.
+  - backend (generatore `python-fastapi`): **solo i modelli Pydantic** di richieste e risposte. Router, cookie e codici di stato si scrivono a mano in FastAPI, in `app/api/` fuori da `generated/`, seguendo il contratto e chiamando i service; un test verifica che percorsi, metodi e codici di stato dell'applicazione siano quelli del contratto. Motivo: i router generati non passano all'implementazione il valore dei cookie, e per ottenerlo andrebbero personalizzati i template del generatore (spike della change `http-api`). Rigenerare non tocca il codice scritto a mano.
   - frontend (generatore `typescript-fetch`): client TypeScript con il `fetch` nativo.
   
   Il codice generato **si committa**, così `docker compose up` resta un solo comando e gli studenti possono leggerlo. Si rigenera con l'immagine Docker `openapitools/openapi-generator-cli`, senza installare nulla in locale.
@@ -92,7 +92,7 @@ docker-compose.yml    ambiente di sviluppo
 
 - **Prima delle spec, la documentazione.** Prima di generare qualsiasi spec OpenSpec bisogna descrivere in `doc/` gli use case (requisiti, attori, regole di business) e le scelte architetturali (dominio, stack, struttura). Serve a scopo didattico e dà all'agente il contesto necessario per scrivere spec corrette: l'agente legge `doc/` e non deve inventare ciò che non è scritto.
 - Ogni funzionalità parte poi da una change OpenSpec (proposal → spec → tasks → apply → verify → archive).
-- **API-first.** Per l'API HTTP l'ordine è: contratto `api/openapi.yaml` → **revisione umana del contratto** (l'agente si ferma finché non è approvato) → generazione degli stub → implementazione e test del backend → generazione del client frontend → design e implementazione dell'interfaccia. Una modifica all'API parte sempre dal contratto, mai dal codice.
+- **API-first.** Per l'API HTTP l'ordine è: contratto `api/openapi.yaml` → **revisione umana del contratto** (l'agente si ferma finché non è approvato) → generazione dei modelli del backend → implementazione e test del backend → generazione del client frontend → design e implementazione dell'interfaccia. Una modifica all'API parte sempre dal contratto, mai dal codice.
 - **Design prima del frontend.** Il design parte dalle spec (cosa mostra ogni schermata) e da `doc/design/brief.md` (indicazioni visive). Due passi sono umani e l'agente si ferma finché non sono completati:
   1. **preparazione di Penpot:** una persona crea l'account e il file, carica il plugin MCP e lo connette (il tab del browser deve restare aperto mentre l'agente disegna);
   2. **revisione del designer:** dopo la prima versione generata dall'agente, il designer modifica il design in Penpot, scarica il file `.penpot` e ri-esporta i PNG in `doc/design/`.

@@ -27,7 +27,7 @@
 
 ### Client API
 
-- **Generazione** con lo stesso servizio Compose `openapi-generator` di `http-api`, che dopo questa change genera sia gli stub del backend sia il client `typescript-fetch` in `src/frontend/src/api/generated/` (un solo comando, `docker compose run --rm openapi-generator`).
+- **Generazione** con lo stesso servizio Compose `openapi-generator` di `http-api`, che dopo questa change genera sia i modelli del backend sia il client `typescript-fetch` in `src/frontend/src/api/generated/` (un solo comando, `docker compose run --rm openapi-generator`).
 - **`src/api/client.ts`** è l'unico punto che istanzia le classi del client generato, con `basePath: "/api"`. Le richieste sono same-origin, quindi il browser invia i cookie senza configurazioni aggiuntive. È anche il modulo che i test sostituiscono.
 - **`src/api/errors.ts`** estrae l'`error_code` dalle eccezioni del client generato (risposta non 2xx) e distingue l'errore di rete (nessuna risposta). È l'unico punto in cui il frontend legge il corpo degli errori.
 

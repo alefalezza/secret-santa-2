@@ -12,10 +12,10 @@
 
 ## 2. Client API generato e test
 
-- [ ] 2.1 Estendere il servizio Compose `openapi-generator` perché generi anche il client `typescript-fetch` in `src/frontend/src/api/generated/`; verificare che `docker compose run --rm openapi-generator` produca stub e client, che una seconda esecuzione non produca differenze (`git status` pulito) e che `npm run typecheck` passi
+- [ ] 2.1 Estendere il servizio Compose `openapi-generator` perché generi anche il client `typescript-fetch` in `src/frontend/src/api/generated/`; verificare che `docker compose run --rm openapi-generator` produca modelli del backend e client, che una seconda esecuzione non produca differenze (`git status` pulito) e che `npm run typecheck` passi
 - [ ] 2.2 Creare `src/api/client.ts` (unico punto che istanzia le classi generate, `basePath: "/api"`) e usarlo nella pagina placeholder per `GET /health`; verificare che la pagina riporti ancora "Backend status: ok"
 - [ ] 2.3 Installare Vitest (ambiente `jsdom`) e Testing Library (`@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`) con lo script `test`; creare `src/api/errors.ts` che estrae l'`error_code` dalle eccezioni del client generato e distingue l'errore di rete; verificare con test Vitest che un `409` con `duplicate_name` restituisca quel codice e che una richiesta senza risposta sia riconosciuta come errore di rete (`npm test` e `docker compose run --rm frontend npm test`)
-- [ ] 2.4 Aggiornare nel `README.md` il comando di rigenerazione (`docker compose run --rm openapi-generator` genera stub e client) e come eseguire i test del frontend; verificare che i comandi funzionino così come sono scritti
+- [ ] 2.4 Aggiornare nel `README.md` il comando di rigenerazione (`docker compose run --rm openapi-generator` genera modelli del backend e client) e come eseguire i test del frontend; verificare che i comandi funzionino così come sono scritti
 
 ## 3. Penpot con MCP: spike
 

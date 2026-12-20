@@ -222,7 +222,7 @@ Il service dipende dall'interfaccia, non dall'implementazione. Passare da memori
 
 ### API HTTP
 
-La fonte di verità dell'API è il contratto **`api/openapi.yaml`** (approccio API-first, `guidelines.md` §5 e §7): si scrive e si approva prima del codice, e da esso si generano gli stub del backend e il client del frontend. La tabella seguente è solo un riassunto per orientarsi; in caso di differenze vale il contratto.
+La fonte di verità dell'API è il contratto **`api/openapi.yaml`** (approccio API-first, `guidelines.md` §5 e §7): si scrive e si approva prima del codice, e da esso si generano i modelli Pydantic del backend e il client del frontend. La tabella seguente è solo un riassunto per orientarsi; in caso di differenze vale il contratto.
 
 | Metodo e percorso | Caso d'uso | Autenticazione |
 |---|---|---|
@@ -283,7 +283,7 @@ Test di proprietà utile in aula: con molti seed casuali, simulare partite compl
 | Tema | Decisione |
 |---|---|
 | Stack | Python 3.12, FastAPI, pytest; React + Vite + TypeScript, React Router, Vitest |
-| API | API-first: contratto `api/openapi.yaml` (in inglese); stub backend (classi base astratte) e client frontend generati con openapi-generator e committati |
+| API | API-first: contratto `api/openapi.yaml` (in inglese); modelli Pydantic del backend (router scritti a mano, con un test di conformità al contratto) e client frontend generati con openapi-generator e committati |
 | Cookie admin | HMAC della password con il salt `ADMIN_SALT` (§4, Identificazione) |
 | Interfaccia | Solo mobile, tutti i casi d'uso; design in Penpot (con MCP), rivisto da un designer, salvato in `doc/design/`; testi in italiano in `texts.ts` |
 | Node | Requisito dell'host (ultima LTS) per strumenti e frontend; Python solo in Docker |
