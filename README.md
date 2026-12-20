@@ -29,6 +29,18 @@ Per fermare tutto: `Ctrl+C`, poi `docker compose down`.
 docker compose run --rm backend pytest
 ```
 
+## API: il contratto viene prima del codice
+
+L'API HTTP è descritta dal contratto [`api/openapi.yaml`](api/openapi.yaml), la sua fonte di verità. **Una modifica all'API parte sempre dal contratto, mai dal codice**: si aggiorna `api/openapi.yaml`, si rigenera il codice e poi si adeguano router e test.
+
+Dal contratto si generano i modelli Pydantic del backend, in `src/backend/app/api/generated/` (non si modificano a mano). Per rigenerarli:
+
+```bash
+docker compose run --rm openapi-generator
+```
+
+I router FastAPI in `src/backend/app/api/` sono scritti a mano; il test `tests/api/test_contract.py` verifica che percorsi, metodi e codici di stato siano quelli del contratto.
+
 ## Dipendenze Python (uv)
 
 Il backend usa [uv](https://docs.astral.sh/uv/) al posto di pip: le dipendenze sono in `src/backend/pyproject.toml` e le versioni esatte in `src/backend/uv.lock`. Si eseguono i comandi dentro il container:
