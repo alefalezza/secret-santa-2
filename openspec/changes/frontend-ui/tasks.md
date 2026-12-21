@@ -28,10 +28,10 @@
 
 ## 4. Design generato dall'agente
 
-- [ ] 4.1 Via MCP, creare gli stili condivisi del file (colori e tipografie da `doc/design/brief.md`, solo font disponibili sia in Penpot sia come pacchetto `@fontsource`) e la pagina `Componenti` (pulsanti, campi, box dei messaggi successo/errore/avviso, indicatore di caricamento, card del partecipante, interruttore di fase, dialog, header e footer nelle varianti partecipante e admin, logo segnaposto); verificare rileggendo via MCP l'elenco degli stili e dei componenti e confrontandolo con il brief
-- [ ] 4.2 Via MCP, creare nella pagina `Schermate` le board dell'area partecipante, larghe 375 px, una per ogni stato di P1–P5 del brief, chiamate con l'identificativo del brief (es. `P1 Iscrizione - chiuse`), più gli stati delle spec che il brief non elenca: caricamento e server non raggiungibile della schermata iniziale, messaggio di copia manuale di P2; verificare rileggendo via MCP i nomi delle board e confrontandoli con brief e spec `participant-ui`
-- [ ] 4.3 Via MCP, creare le board dell'area admin (A1–A4, con A2 e A3 nella stessa schermata come da brief, e le quattro combinazioni delle fasi); verificare rileggendo via MCP i nomi delle board e confrontandoli con brief e spec `admin-ui`
-- [ ] 4.4 Esportare un PNG per board in `doc/design/screens/`, con lo stesso nome della board; verificare che ci sia un PNG per ogni board e nessun PNG in più
+- [x] 4.1 Via MCP, creare gli stili condivisi del file (colori e tipografie da `doc/design/brief.md`, solo font disponibili sia in Penpot sia come pacchetto `@fontsource`) e la pagina `Componenti` (pulsanti, campi, box dei messaggi successo/errore/avviso, indicatore di caricamento, card del partecipante, interruttore di fase, dialog, header e footer nelle varianti partecipante e admin, logo segnaposto); verificare rileggendo via MCP l'elenco degli stili e dei componenti e confrontandolo con il brief
+- [x] 4.2 Via MCP, creare nella pagina `Schermate` le board dell'area partecipante, larghe 375 px, una per ogni stato di P1–P5 del brief, chiamate con l'identificativo del brief (es. `P1 Iscrizione - chiuse`), più gli stati delle spec che il brief non elenca: caricamento e server non raggiungibile della schermata iniziale, messaggio di copia manuale di P2; verificare rileggendo via MCP i nomi delle board e confrontandoli con brief e spec `participant-ui`
+- [x] 4.3 Via MCP, creare le board dell'area admin (A1–A4, con A2 e A3 nella stessa schermata come da brief, e le quattro combinazioni delle fasi); verificare rileggendo via MCP i nomi delle board e confrontandoli con brief e spec `admin-ui`
+- [x] 4.4 Esportare un PNG per board in `doc/design/screens/`, con lo stesso nome della board; verificare che ci sia un PNG per ogni board e nessun PNG in più
 
 ## 5. Revisione del designer e passaggio al codice
 

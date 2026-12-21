@@ -16,7 +16,7 @@ Il main dell'applicazione contiene le schermate con le specifiche funzioni.
 
 Il footer contiene un copyright e il link per l'area di amministrazione.
 
-- Testo del copyright: 
+- Testo del copyright: © 2026 Secret Santa
 - Il link all'area admin non è visibile quando ci troviamo dentro l'area admin 
 - L'area admin ha un header diverso (es. testo "Area amministrazione" posizionato centrato sotto al logo)
 
@@ -39,31 +39,32 @@ Il footer contiene un copyright e il link per l'area di amministrazione.
 | Errore | Rosso (bordo del box e testo) |
 | Avviso (anche i rischi della rimozione, RF1) | Giallo (bordo del box), testo bianco |
 
+Valori scelti dall'agente per la prima versione del design (li rivede il designer): bianco `#FFFFFF`, arancione `#F28C28`, sfondo da `#1D2B45` a `#1E9BFF`, verde `#3DBE6B`, rosso `#FF5A5F`, giallo `#F5C542`; grigio `#8A94A6` per l'interruttore di una fase chiusa.
+
 ## Tipografia
 
-- Font dei titoli: un font decorato, adatto al tema natalizio
-- Font del testo: un font sans serif molto semplice e leggibile, tondo
+- Font dei titoli: un font decorato, adatto al tema natalizio → **Mountains of Christmas**
+- Font del testo: un font sans serif molto semplice e leggibile, tondo → **Nunito**
 - Dimensione minima del testo: 16px
 
 
 ## Componenti
 
-- **Pulsante primario** (Iscriviti, Estrai, Accedi, Conferma): 
-- **Pulsante secondario** (Annulla, Ho già un codice): 
-- **Pulsante distruttivo** (Rimuovi): 
-- **Pulsante disabilitato**: 
-- **Campo di input** (nome, codice, username, password), anche nello stato di errore: 
-- **Interruttore delle fasi** (iscrizioni, estrazioni): 
-  <!-- toggle, coppia di pulsanti apri/chiudi, segmented control... -->
-- **Messaggio di errore in linea** (nome già in uso, codice non valido): 
-- **Avviso informativo** (iscrizioni chiuse, estrazioni non ancora aperte): 
-- **Conferma breve** (es. "Codice copiato"): 
-  <!-- toast, testo sotto il pulsante, icona... -->
-- **Caricamento** (all'avvio l'app chiede all'API chi sei): 
-- **Errore di rete** (server non raggiungibile): 
-- **Dialog di conferma** (rimozione di un partecipante): 
-- Forma generale (angoli, ombre, bordi): 
-  <!-- es. angoli arrotondati 12 px, nessuna ombra -->
+> I campi di questa sezione erano vuoti: per decisione dell'utente (2026-12-21) le scelte le ha fatte l'agente, e le rivede il designer (task 5.1 di `frontend-ui`).
+
+- **Pulsante primario** (Iscriviti, Estrai, Accedi, Conferma): sfondo bianco (primario), testo blu scuro in grassetto, a tutta larghezza
+- **Pulsante secondario** (Annulla, Ho già un codice): senza sfondo, bordo arancione (secondario), testo bianco
+- **Pulsante distruttivo** (Rimuovi): sfondo rosso, testo bianco
+- **Pulsante disabilitato**: come il primario, con opacità 40%
+- **Campo di input** (nome, codice, username, password), anche nello stato di errore: etichetta sopra il campo; sfondo bianco semitrasparente, bordo bianco sottile, testo bianco; in errore il bordo diventa rosso e il messaggio compare sotto il campo
+- **Interruttore delle fasi** (iscrizioni, estrazioni): toggle con il nome della fase e lo stato scritto accanto ("Aperte"/"Chiuse"); arancione se la fase è aperta, grigio se è chiusa
+- **Messaggio di errore in linea** (nome già in uso, codice non valido): box di errore (vedi Note libere) sotto il campo
+- **Avviso informativo** (iscrizioni chiuse, estrazioni non ancora aperte): box di avviso (vedi Note libere)
+- **Conferma breve** (es. "Codice copiato"): box di successo sotto il pulsante
+- **Caricamento** (all'avvio l'app chiede all'API chi sei): anello arancione al centro, con il testo "Caricamento..." sotto
+- **Errore di rete** (server non raggiungibile): box di errore
+- **Dialog di conferma** (rimozione di un partecipante): velo scuro sulla schermata, riquadro blu scuro con bordo bianco sottile, pulsanti Conferma (distruttivo) e Annulla (secondario)
+- Forma generale (angoli, ombre, bordi): angoli arrotondati 12 px, nessuna ombra, bordi di 2 px
 
 ## Area partecipante
 
