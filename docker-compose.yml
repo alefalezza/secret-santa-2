@@ -25,12 +25,15 @@ services:
       - ./src/frontend:/app
       # Keeps the container's node_modules instead of the host folder
       - /app/node_modules
+    environment:
+      # Target of the Vite proxy for /api (vite.config.ts): the backend service
+      BACKEND_URL: http://backend:8000
     depends_on:
       - backend
 
   # Regenerates the code generated from the API contract (api/openapi.yaml):
   #   docker compose run --rm openapi-generator
-  # Only the backend Pydantic models; it never starts with `docker compose up`.
+  # Backend Pydantic models and frontend TypeScript client; it never starts with `docker compose up`.
   openapi-generator:
     image: openapitools/openapi-generator-cli:v7.28.0
     profiles: [tools]
@@ -39,11 +42,15 @@ services:
     volumes:
       - ./api:/api:ro
       - ./src/backend:/backend
+      - ./src/frontend:/frontend
     entrypoint: ["sh", "-c"]
-    # Deletes the old models first, so a schema removed from the contract leaves no file behind
+    # Deletes the old code first, so a schema removed from the contract leaves no file behind
     command:
       - >-
-        rm -rf /backend/app/api/generated &&
+        rm -rf /backend/app/api/generated /frontend/src/api/generated &&
         docker-entrypoint.sh generate -g python-fastapi -i /api/openapi.yaml -o /backend
         --global-property models,modelDocs=false,modelTests=false
-        --additional-properties=packageName=app.api.generated,sourceFolder=.
+        --additional-properties=packageName=app.api.generated,sourceFolder=. &&
+        docker-entrypoint.sh generate -g typescript-fetch -i /api/openapi.yaml -o /frontend/src/api/generated
+        --global-property apis,models,supportingFiles,apiDocs=false,modelDocs=false,skipFormModel=true
+        --additional-properties=supportsES6=true

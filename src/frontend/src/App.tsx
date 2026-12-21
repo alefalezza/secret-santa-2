@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
+import { gameApi } from "./api/client";
 
 // Placeholder page: checks that the frontend can reach the backend.
 export default function App() {
   const [status, setStatus] = useState("checking...");
 
   useEffect(() => {
-    fetch("/api/health")
-      .then((response) => response.json())
-      .then((data) => setStatus(data.status))
+    gameApi
+      .getHealth()
+      .then((health) => setStatus(health.status))
       .catch(() => setStatus("backend not reachable"));
   }, []);
 
