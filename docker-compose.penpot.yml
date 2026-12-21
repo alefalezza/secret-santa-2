@@ -1,0 +1,169 @@
+# Design environment: Penpot self-hosted and its MCP server, only for the design phase.
+#   docker compose -f docker-compose.penpot.yml up -d     Penpot: http://localhost:9001
+#   docker compose -f docker-compose.penpot.yml down
+# Separate project name: its containers and volumes never mix with the app's.
+# Penpot services from the official compose of Penpot 2.20.0
+# (https://github.com/penpot/penpot/blob/2.20.0/docker/images/docker-compose.yaml),
+# with the official integrated MCP server replaced by the local one (penpot-mcp below).
+# Penpot and MCP versions must share major.minor: the plugin warns on a mismatch.
+name: secret-santa-design
+
+x-flags: &penpot-flags
+  # Local use: no email verification, session cookies over plain HTTP
+  PENPOT_FLAGS: disable-email-verification enable-smtp enable-prepl-server disable-secure-session-cookies
+
+x-uri: &penpot-public-uri
+  PENPOT_PUBLIC_URI: http://localhost:9001
+
+x-body-size: &penpot-http-body-size
+  PENPOT_HTTP_SERVER_MAX_BODY_SIZE: 367001600
+  PENPOT_HTTP_SERVER_MAX_MULTIPART_BODY_SIZE: 367001600
+
+x-secret-key: &penpot-secret-key
+  # Local only: the containers are disposable, the reference file is doc/design/secret-santa.penpot
+  PENPOT_SECRET_KEY: secret-santa-local-design
+
+x-database: &penpot-database
+  PENPOT_DATABASE_URI: postgresql://penpot-postgres/penpot
+  PENPOT_DATABASE_USERNAME: penpot
+  PENPOT_DATABASE_PASSWORD: penpot
+
+networks:
+  penpot:
+
+volumes:
+  penpot_postgres_v15:
+  penpot_assets:
+  # Home of the MCP container: npm cache and the built MCP server, kept between restarts
+  penpot_mcp_home:
+
+services:
+  penpot-frontend:
+    image: penpotapp/frontend:2.20.0
+    ports:
+      - "9001:8080"
+    volumes:
+      - penpot_assets:/opt/data/assets
+    depends_on:
+      - penpot-backend
+      - penpot-admin-console
+      - penpot-exporter
+    networks:
+      - penpot
+    environment:
+      <<: [*penpot-flags, *penpot-http-body-size, *penpot-public-uri]
+      PENPOT_ADMIN_CONSOLE_URI: http://penpot-admin-console:3000
+
+  penpot-backend:
+    image: penpotapp/backend:2.20.0
+    volumes:
+      - penpot_assets:/opt/data/assets
+    depends_on:
+      penpot-postgres:
+        condition: service_healthy
+      penpot-valkey:
+        condition: service_healthy
+    networks:
+      - penpot
+    environment:
+      <<: [*penpot-flags, *penpot-public-uri, *penpot-http-body-size, *penpot-secret-key, *penpot-database]
+      PENPOT_ADMIN_CONSOLE_URI: http://penpot-admin-console:3000
+      PENPOT_REDIS_URI: redis://penpot-valkey/0
+      PENPOT_OBJECTS_STORAGE_BACKEND: fs
+      PENPOT_OBJECTS_STORAGE_FS_DIRECTORY: /opt/data/assets
+      # Local classroom use: nothing is sent to Penpot's servers
+      PENPOT_TELEMETRY_ENABLED: "false"
+      PENPOT_SMTP_DEFAULT_FROM: no-reply@example.com
+      PENPOT_SMTP_DEFAULT_REPLY_TO: no-reply@example.com
+      PENPOT_SMTP_HOST: penpot-mailpit
+      PENPOT_SMTP_PORT: 1025
+      PENPOT_SMTP_USERNAME:
+      PENPOT_SMTP_PASSWORD:
+      PENPOT_SMTP_TLS: "false"
+      PENPOT_SMTP_SSL: "false"
+
+  penpot-admin-console:
+    image: penpotapp/admin-console:2.20.0
+    depends_on:
+      penpot-postgres:
+        condition: service_healthy
+    networks:
+      - penpot
+    environment:
+      <<: [*penpot-public-uri, *penpot-secret-key, *penpot-database]
+      PENPOT_INTERNAL_URI: http://penpot-frontend:8080
+
+  penpot-exporter:
+    image: penpotapp/exporter:2.20.0
+    depends_on:
+      penpot-valkey:
+        condition: service_healthy
+    networks:
+      - penpot
+    environment:
+      <<: [*penpot-flags, *penpot-secret-key, *penpot-public-uri]
+      PENPOT_INTERNAL_URI: http://penpot-frontend:8080
+      PENPOT_REDIS_URI: redis://penpot-valkey/0
+
+  penpot-postgres:
+    image: postgres:15
+    stop_signal: SIGINT
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U penpot"]
+      interval: 2s
+      timeout: 10s
+      retries: 5
+      start_period: 2s
+    volumes:
+      - penpot_postgres_v15:/var/lib/postgresql/data
+    networks:
+      - penpot
+    environment:
+      - POSTGRES_INITDB_ARGS=--data-checksums
+      - POSTGRES_DB=penpot
+      - POSTGRES_USER=penpot
+      - POSTGRES_PASSWORD=penpot
+
+  penpot-valkey:
+    image: valkey/valkey:8.1
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep PONG"]
+      interval: 1s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+    networks:
+      - penpot
+    environment:
+      - VALKEY_EXTRA_FLAGS=--maxmemory 128mb --maxmemory-policy volatile-lfu
+
+  # Catches Penpot's emails: http://localhost:8025
+  penpot-mailpit:
+    image: axllent/mailpit:v1
+    expose:
+      - "1025"
+    ports:
+      - "8025:8025"
+    networks:
+      - penpot
+
+  # Local MCP server: the agent (MCP client) talks to it, and it talks to the
+  # Penpot MCP plugin running in the browser tab with the design file open.
+  penpot-mcp:
+    image: node:26-slim
+    user: node
+    # doc/design is mounted under /work at the same relative path as in the repository;
+    # the MCP server wants absolute paths: exports go to /work/doc/design/screens/<board>.png
+    working_dir: /work
+    command: ["npx", "-y", "@penpot/mcp@2.20.0"]
+    environment:
+      # Listen on every interface of the container, so the published ports reach it
+      PENPOT_MCP_SERVER_HOST: 0.0.0.0
+      PENPOT_MCP_PLUGIN_SERVER_HOST: 0.0.0.0
+    ports:
+      - "4400:4400" # plugin manifest: http://localhost:4400/manifest.json
+      - "4401:4401" # MCP endpoint for the agent: http://localhost:4401/mcp
+      - "4402:4402" # WebSocket of the plugin
+    volumes:
+      - ./doc/design:/work/doc/design
+      - penpot_mcp_home:/home/node

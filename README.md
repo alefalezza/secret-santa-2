@@ -58,6 +58,39 @@ npm run dev                     # http://localhost:5173
 
 Il dev server inoltra le richieste `/api` al backend indicato dalla variabile d'ambiente `BACKEND_URL`, che sull'host vale `http://localhost:8000` se non è impostata (in Docker vale `http://backend:8000`, vedi `docker-compose.yml`). Prima di `npm run dev`, fermare il frontend in Docker (`docker compose stop frontend`): usa la stessa porta.
 
+## Design con Penpot e MCP
+
+Il design dell'interfaccia si fa in [Penpot](https://penpot.app) self-hosted, avviato con un compose separato insieme al suo server MCP, che permette all'agente di disegnare nel file aperto nel browser. Serve solo durante la fase di design: `docker compose up` dell'applicazione non lo avvia. Penpot è pesante (otto container, qualche GB di RAM).
+
+### Avvio e arresto
+
+```bash
+docker compose -f docker-compose.penpot.yml up -d     # avvia Penpot e il server MCP
+docker compose -f docker-compose.penpot.yml down      # li ferma (i dati restano nei volumi)
+```
+
+| Servizio | Indirizzo |
+|---|---|
+| Penpot | http://localhost:9001 |
+| Manifest del plugin MCP | http://localhost:4400/manifest.json |
+| Endpoint MCP per l'agente | http://localhost:4401/mcp |
+
+Al primo avvio il server MCP installa le sue dipendenze: il manifest risponde dopo qualche minuto (`docker compose -f docker-compose.penpot.yml logs -f penpot-mcp` per seguirlo). Il server MCP è già registrato per Claude Code in `.mcp.json`; alla prima sessione nel progetto Claude Code chiede di approvarlo.
+
+### Preparazione del file
+
+1. Aprire http://localhost:9001 e creare un account (nessuna email di verifica).
+2. Creare un file vuoto chiamato "Secret Santa" e aprirlo.
+3. Dal menu principale del file aprire **Plugins**, inserire `http://localhost:4400/manifest.json` e installare il plugin.
+4. Aprire il plugin e premere **Connect to MCP server**: lo stato passa da "Not connected" a "Connected".
+5. **Lasciare aperti il tab e il pannello del plugin** mentre l'agente lavora: chiudendo il pannello si chiude la connessione, e un tab sospeso dal browser blocca l'agente. Usare Firefox, oppure Chrome aggiungendo `localhost:9001` in *Impostazioni → Prestazioni → Mantieni sempre attivi questi siti*; se Chrome chiede il permesso di accedere alla rete locale, concederlo.
+
+### Il file nel repository
+
+Il file di riferimento è `doc/design/secret-santa.penpot`: i dati dei container sono usa e getta. Per salvarlo, dal menu principale del file: **File → Scarica file Penpot (.penpot)**, e sostituire `doc/design/secret-santa.penpot`.
+
+Se i volumi sono stati cancellati (`docker compose -f docker-compose.penpot.yml down -v`), dopo aver creato di nuovo l'account si importa il file: nella dashboard, menu **⋯** di *Bozze* → **Importa file Penpot**, scegliendo `doc/design/secret-santa.penpot`.
+
 ## Dipendenze Python (uv)
 
 Il backend usa [uv](https://docs.astral.sh/uv/) al posto di pip: le dipendenze sono in `src/backend/pyproject.toml` e le versioni esatte in `src/backend/uv.lock`. Si eseguono i comandi dentro il container:
